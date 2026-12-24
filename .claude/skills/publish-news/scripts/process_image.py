@@ -89,7 +89,8 @@ def watermark(img_bytes: bytes) -> bytes:
     return out.getvalue()
 
 
-def upload_image(jpeg_bytes: bytes, slug: str) -> str:
+def upload_image(jpeg_bytes: bytes, slug: str, folder: str = None) -> str:
+    """Upload to Cloudinary. folder: None -> CLOUDINARY_FOLDER (news); galleries pass 'Galleries'."""
     load_env_file()
     import cloudinary
     import cloudinary.uploader
@@ -111,7 +112,7 @@ def upload_image(jpeg_bytes: bytes, slug: str) -> str:
     result = cloudinary.uploader.upload(
         io.BytesIO(jpeg_bytes),
         public_id=slug,
-        folder=os.environ.get("CLOUDINARY_FOLDER", "news"),
+        folder=folder or os.environ.get("CLOUDINARY_FOLDER", "news"),
         resource_type="image",
         overwrite=True,
         unique_filename=False,

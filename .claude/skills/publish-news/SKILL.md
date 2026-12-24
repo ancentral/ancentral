@@ -1,6 +1,6 @@
 ---
 name: publish-news
-description: Process urls.csv (url,lang), extract each article, watermark its lead image locally for review (upload + commit happen later in /finish-news), translate into Telugu (te) or rewrite in UK English (en), and write Jekyll posts to _posts/. Logs to logs/. Never commits or pushes.
+description: Process inbox/urls.csv (url,lang), extract each article, watermark its lead image locally for review (upload + commit happen later in /finish-posts), translate into Telugu (te) or rewrite in UK English (en), and write Jekyll posts to _posts/. Logs to logs/. Never commits or pushes.
 ---
 
 # publish-news
@@ -12,14 +12,14 @@ Scripts live in `.claude/skills/publish-news/scripts/`:
 
 | Script | Purpose |
 | :--- | :--- |
-| `pipeline.py pending` | Reads `urls.csv`, returns pending / skipped / invalid URLs as JSON |
+| `pipeline.py pending` | Reads `inbox/urls.csv`, returns pending / skipped / invalid URLs as JSON |
 | `extract.py "<url>"` | Article `title`, `date`, `text`, `image_url` as JSON |
 | `pipeline.py meta --title ... --date ... [--slug ...]` | Slug, filename, front-matter date, `exists` flag |
 | `process_image.py "<image_url>" "<slug>"` | Watermark (`images/ac-logo-watermark.png`) and save to `images/pending/<slug>.jpg` → `image_url` |
-| `upload_images.py [--check \| --dry-run] [posts...]` | Used by `/finish-news` only — never from this skill |
+| `upload_images.py [--check \| --dry-run] [posts...]` | Used by `/finish-posts` only — never from this skill |
 | `pipeline.py log --url ... --step N --title ... --state pass\|fail [--note ...]` | Appends to `logs/YYYY-MM-DD-Conversion-log.txt` |
 | `pipeline.py validate <files...>` | Checks generated posts |
-| `pipeline.py cleanup <posts...>` | Used by `/finish-news` Step 13 only — deletes uploaded local images after commit |
+| `pipeline.py cleanup <posts...>` | Used by `/finish-posts` Step 13 only — deletes uploaded local images after commit |
 
 Do not scrape HTML with curl/regex or manipulate images inline — use the scripts.
 
@@ -29,7 +29,7 @@ Do not scrape HTML with curl/regex or manipulate images inline — use the scrip
 - **Never** delete or overwrite any file without the user's explicit OK. If `meta` returns `"exists": true`, log Step 6 as fail (`file already exists`) and move on.
 - **Never** invent facts, figures, quotes or URLs. Translate/rewrite only what the extracted text says.
 - Do not add a source/credit line to the post.
-- **Never** upload images to Cloudinary from this skill. Upload happens only in `/finish-news`.
+- **Never** upload images to Cloudinary from this skill. Upload happens only in `/finish-posts`.
 
 ## Pre-flight (once)
 
@@ -97,22 +97,22 @@ Agreed with the user on 2026-12-22. Do not change without asking.
 - Do not change `_config.yml` timezone. Do not re-date or rename posts that the user has already reviewed unless asked.
 - Jekyll compares instants, so a real past publish time is never treated as "future".
 
-## Image upload, URL swap and commit → `/finish-news`
+## Image upload, URL swap and commit → `/finish-posts`
 
-This skill stops after Step 6. The user then reviews the posts locally (translation, tags, description, dates) and edits them as needed. When they're happy they run **`/finish-news`** (`.claude/skills/finish-news/SKILL.md`), which does Steps 7–12: list pending posts → upload images to Cloudinary `news/` → replace the local `image:` path with the Cloudinary URL → validate → show commit and wait for "yes" → commit (never push) → delete the uploaded local images (Step 13). Do not do any of that from this skill.
+This skill stops after Step 6. The user then reviews the posts locally (translation, tags, description, dates) and edits them as needed. When they're happy they run **`/finish-posts`** (`.claude/skills/finish-posts/SKILL.md`), which does Steps 7–12: list pending posts → upload images to Cloudinary `news/` → replace the local `image:` path with the Cloudinary URL → validate → show commit and wait for "yes" → commit (never push) → delete the uploaded local images (Step 13). Do not do any of that from this skill.
 
 ## Project decisions (user-confirmed 2026-12-22 / 2026-12-23)
 
-- Input: `urls.csv` in repo root, `url,lang`, no header. Only `te` (Telugu) and `en` (UK English rewrite) are supported — no Hindi.
+- Input: `inbox/urls.csv` (the `inbox/` folder is gitignored and excluded from the Jekyll build; it also holds `galleries/` for /publish-gallery), `url,lang`, no header. Only `te` (Telugu) and `en` (UK English rewrite) are supported — no Hindi.
 - Output: `_posts/YYYY-MM-DD-<slug>.md`; posts render at `/latest/<slug>`.
 - No `.state/` ledger: progress lives in `logs/YYYY-MM-DD-Conversion-log.txt` (format: `timestamp | url | Step N | title | PASS/FAIL | note`). A Step 6 PASS marks a URL done.
 - Template has no `{{LANG}}`; tags are inline `[a, b]`; description is 1–2 sentences on a single line; no source/credit line; no `<meta>` og tags in the body (layout handles them).
-- Images: watermarked locally into `images/pending/` (gitignored) for review; uploaded to Cloudinary only by `/finish-news` — directly into the `news` folder (no sub-folders), public_id = slug, cloud `acentral`; credentials in gitignored `.env` (see `.env.example`).
-- Posts must end up referencing the Cloudinary URL, never the local path; `/finish-news` Step 9 swaps it.
-- Commits happen only in `/finish-news`, only for the uploaded posts, message `News: <N> posts (<date>)` with titles listed, and only after the user says yes. Never push.
-- Deleting or overwriting files needs the user's explicit OK, even files Claude created earlier in the session. Standing exception: `/finish-news` Step 13 deletes `images/pending/<slug>.jpg` after the post is uploaded and committed.
+- Images: watermarked locally into `images/pending/` (gitignored) for review; uploaded to Cloudinary only by `/finish-posts` — directly into the `news` folder (no sub-folders), public_id = slug, cloud `acentral`; credentials in gitignored `.env` (see `.env.example`).
+- Posts must end up referencing the Cloudinary URL, never the local path; `/finish-posts` Step 9 swaps it.
+- Commits happen only in `/finish-posts`, only for the uploaded posts, message `News: <N> posts (<date>)` with titles listed, and only after the user says yes. Never push.
+- Deleting or overwriting files needs the user's explicit OK, even files Claude created earlier in the session. Standing exception: `/finish-posts` Step 13 deletes `images/pending/<slug>.jpg` after the post is uploaded and committed.
 - Tags: generate 3–5, but `validate` only *warns* on other counts — the user may change tags during review and their edits win.
 
 ## Final report
 
-Print a Markdown table: `URL | Lang | File | Image | Status | Error`, followed by the log file path and any warnings (missing watermark, invalid `urls.csv` lines). Remind the user that nothing was committed, images are still local (`images/pending/`, gitignored), and that after reviewing the posts they should run `/finish-news` — posts must not be committed before that.
+Print a Markdown table: `URL | Lang | File | Image | Status | Error`, followed by the log file path and any warnings (missing watermark, invalid `inbox/urls.csv` lines). Remind the user that nothing was committed, images are still local (`images/pending/`, gitignored), and that after reviewing the posts they should run `/finish-posts` — posts must not be committed before that.

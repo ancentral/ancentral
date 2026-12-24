@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# post.yml — instructions for ONE gallery job (used by /publish-gallery)
+#
+# Copy this file into your gallery folder and rename it to post.yml:
+#
+#   inbox/galleries/<folder-name>/post.yml
+#   inbox/galleries/<folder-name>/01.jpg, 02.png, 03.gif ...
+#
+# <folder-name> should be English, lowercase, words joined by hyphens
+# (e.g. vaibhavi-joshi-latest-stills). For a NEW post it becomes the post's
+# file name and URL:  _posts/<today>-vaibhavi-joshi-latest-stills.md
+#                     → /latest/vaibhavi-joshi-latest-stills
+#
+# Photos are used in file-name order (01, 02, 03 ...), so number them.
+# Lines starting with # are comments and are ignored.
+# ---------------------------------------------------------------------------
+
+
+# ── Choose ONE of the two modes below ──────────────────────────────────────
+
+# MODE 1 — create a NEW gallery post
+# The title shown on the site. Keep it inside double quotes.
+# If the title itself contains a double quote, write it as \"  e.g.
+#   title: "Samantha's \"Kushi\" promotions"
+title: "Vaibhavi Joshi sets Insta on fire"
+
+# MODE 2 — ADD these photos to an EXISTING gallery post
+# Use the post's file name from _posts/ (with or without .md).
+# New photos go on TOP of that gallery; the post's date becomes now (so it
+# moves to the top of the site) and its cover becomes the first new photo.
+# Its title, tags, older photos and URL stay the same.
+# To use this mode: put a # in front of the `title:` line above and remove
+# the # from the line below.
+# update: 2026-03-07-20260307-VaibhaviJoshi-LatestStills.md
+
+
+# ── Optional ───────────────────────────────────────────────────────────────
+
+# Cover image (the picture shown on the home page and when shared).
+# Must be one of the file names in this folder.
+# If left out, the first photo by file name is used.
+# cover: 03.jpg
+
+
+# ── Good to know (nothing to set) ──────────────────────────────────────────
+# - No watermark is added to gallery photos.
+# - GIFs stay GIF (animation kept); all other photos become JPG, full size.
+# - Tags are always [gallery]; the date is the time you run /publish-gallery.
+# - After /finish-posts commits the post, this whole folder (photos and this
+#   post.yml) is deleted. inbox/galleries/ itself stays.

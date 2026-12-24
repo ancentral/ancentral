@@ -4,10 +4,10 @@ _site
 .jekyll-metadata
 .DS_Store
 logs/
-urls.csv
+inbox/
 .venv/
 .state/
 .env
 images/pending/
-
+.idea/
 __pycache__/

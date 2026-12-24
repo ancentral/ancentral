@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""Upload reviewed, watermarked images to Cloudinary and update their posts.
+"""Upload reviewed local images to Cloudinary and point posts at them.
 
-Run ONLY when the user explicitly asks to upload images.
+Used by /finish-posts only, after the user has reviewed the posts.
 
 Usage:
   python upload_images.py --check              # read-only Cloudinary credentials ping
-  python upload_images.py --dry-run            # list posts with pending images
-  python upload_images.py                      # upload all pending images
+  python upload_images.py --dry-run            # list posts that still reference local images
+  python upload_images.py                      # upload for all such posts
   python upload_images.py _posts/<file>.md ... # upload only for these posts
 
-For each post whose front matter has  image: '/images/pending/<slug>.jpg':
-  Step 8 - the local file is uploaded straight into the CLOUDINARY_FOLDER
-           folder (no sub-folders), public_id = <slug>, overwriting any
-           earlier upload with the same slug.
-  Step 9 - that single `image:` line is rewritten to the returned
-           https://res.cloudinary.com/... URL. Nothing else in the post changes.
-The local file in images/pending/ is left in place (not deleted).
-Both steps are logged to logs/YYYY-MM-DD-Conversion-log.txt (url column = post path).
+A post qualifies when it references any /images/pending/... file - the
+`image:` line (news cover) and/or <img src="..."> tags (gallery posts).
+  Step 8 - every referenced local file is uploaded. Folder: `Galleries` for
+           `layout: gallery` posts, CLOUDINARY_FOLDER (`news`) otherwise; no
+           sub-folders. public_id = file name without extension (news: <slug>,
+           gallery: <job>-NN). GIFs upload as GIF, everything else is JPG.
+  Step 9 - every occurrence of each local path in the post is replaced with its
+           https://res.cloudinary.com/... URL. Nothing else changes.
+All-or-nothing per post: if any upload fails, that post is left untouched.
+Local files are kept; /finish-posts Step 13 (pipeline.py cleanup) removes them
+after the commit. Both steps are logged (url column = post path).
 """
 import json
 import re
@@ -30,19 +33,8 @@ POSTS_DIR = REPO_ROOT / "_posts"
 sys.path.insert(0, str(SCRIPTS))
 from process_image import upload_image  # noqa: E402
 
-IMAGE_LINE_RE = re.compile(r"^image:\s*['\"](/images/pending/([^'\"/]+)\.jpg)['\"]\s*$", re.M)
-
-
-def find_pending(files):
-    out = []
-    for f in files:
-        text = f.read_text(encoding="utf-8")
-        m = IMAGE_LINE_RE.search(text)
-        if m:
-            out.append((f, m))
-    return out
-
-
+PENDING_RE = re.compile(r"/images/pending/[a-z0-9-]+(?:/[a-z0-9-]+)?\.(?:jpg|gif)")
+GALLERY_RE = re.compile(r"^layout:\s*gallery\s*$", re.M)
 STEP_TITLES = {8: "Upload Image to Cloudinary", 9: "Replace Image Path with Cloudinary URL"}
 
 
@@ -74,8 +66,17 @@ def check() -> int:
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}))
         return 1
     print(json.dumps({"ok": True, "cloud_name": os.environ[keys[0]],
-                      "folder": os.environ.get("CLOUDINARY_FOLDER", "news")}))
+                      "news_folder": os.environ.get("CLOUDINARY_FOLDER", "news"),
+                      "gallery_folder": "Galleries"}))
     return 0
+
+
+def pending_refs(text: str) -> list:
+    seen = []
+    for ref in PENDING_RE.findall(text):
+        if ref not in seen:
+            seen.append(ref)
+    return seen
 
 
 def main() -> int:
@@ -87,35 +88,48 @@ def main() -> int:
     files = [Path(p).resolve() for p in paths] if paths else sorted(POSTS_DIR.glob("*.md"))
 
     results, all_ok = [], True
-    for post, m in find_pending(files):
+    for post in files:
+        text = post.read_text(encoding="utf-8")
+        refs = pending_refs(text)
+        if not refs:
+            continue
         rel_post = post.relative_to(REPO_ROOT).as_posix()
-        local = REPO_ROOT / m.group(1).lstrip("/")
-        slug = m.group(2)
-        entry = {"post": rel_post, "local_image": m.group(1)}
+        gallery = bool(GALLERY_RE.search(text))
+        folder = "Galleries" if gallery else None
+        entry = {"post": rel_post, "layout": "gallery" if gallery else "news",
+                 "cloudinary_folder": folder or "news (CLOUDINARY_FOLDER)", "images": len(refs)}
+        missing = [r for r in refs if not (REPO_ROOT / r.lstrip("/")).exists()]
         if dry:
-            entry["exists"] = local.exists()
+            entry["missing_local_files"] = missing
             results.append(entry)
             continue
-        step = 8
+
+        step, urls = 8, {}
         try:
-            if not local.exists():
-                raise FileNotFoundError(f"{m.group(1)} not found")
-            url = upload_image(local.read_bytes(), slug)
-            entry["hosted_url"] = url
-            log(rel_post, 8, "pass", url)
+            if missing:
+                raise FileNotFoundError(f"local files missing: {missing}")
+            for ref in refs:
+                local = REPO_ROOT / ref.lstrip("/")
+                urls[ref] = upload_image(local.read_bytes(), local.stem, folder=folder)
+            log(rel_post, 8, "pass", f"{len(urls)} image(s) uploaded" if gallery else next(iter(urls.values())))
 
             step = 9
-            text = post.read_text(encoding="utf-8")
-            post.write_text(text[: m.start()] + f"image: '{url}'" + text[m.end():], encoding="utf-8")
-            entry["ok"] = True
-            log(rel_post, 9, "pass", f"{m.group(1)} -> {url}")
+            text = post.read_text(encoding="utf-8")  # re-read right before writing
+            for ref, url in urls.items():
+                text = text.replace(ref, url)
+            if pending_refs(text):
+                raise RuntimeError("local paths still present after replacement")
+            post.write_text(text, encoding="utf-8")
+            entry.update(ok=True, uploaded=len(urls), cover=urls.get(refs[0]))
+            log(rel_post, 9, "pass", f"{len(urls)} local path(s) -> Cloudinary URLs")
         except Exception as exc:
             all_ok = False
-            entry.update(ok=False, failed_step=step, error=f"{type(exc).__name__}: {exc}")
+            entry.update(ok=False, failed_step=step, error=f"{type(exc).__name__}: {exc}",
+                         uploaded_before_failure=len(urls))
             log(rel_post, step, "fail", entry["error"])
         results.append(entry)
 
-    print(json.dumps({"ok": all_ok, "dry_run": dry, "results": results}, indent=2))
+    print(json.dumps({"ok": all_ok, "dry_run": dry, "results": results}, ensure_ascii=False, indent=2))
     return 0 if all_ok else 1
 
 

@@ -70,7 +70,7 @@ google_analytics_AC_Tech: G-HW9L9X4NY8
 exclude:
   - requirements.txt
   - instructions.md
-  - urls.csv
+  - inbox/
   - logs/
   - vendor/
   - Gemfile
