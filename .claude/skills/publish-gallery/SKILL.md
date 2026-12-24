@@ -19,7 +19,7 @@ inbox/
 ```
 
 `post.yml` — one of:
-- `title: "Vaibhavi Joshi sets Insta on fire"` → **new** gallery post `_posts/<today>-<folder-slug>.md`.
+- `title: "Vaibhavi Joshi sets Insta on fire"` → **new** gallery post `_posts/YYYY-MM-DD-YYYYMMDD-<folder-slug>.md` (today's date twice — house naming), URL `/latest/YYYYMMDD-<folder-slug>`.
 - `update: 2026-03-07-20260307-VaibhaviJoshi-LatestStills.md` → **add photos to that existing gallery post** (file name in `_posts/`, with or without `.md`).
 - optional `cover: 03.jpg` → cover image (default: first image by file name).
 
@@ -38,6 +38,7 @@ A fully commented sample is in `templates/post.yml.example` (also copied to `inb
 
 - **No watermark** on gallery images.
 - **Format:** GIFs stay GIF (keeps animation). Everything else → JPG; files already JPG are copied byte-for-byte (no re-encode); PNG/WebP/etc. are converted (EXIF rotation applied, transparency → white), quality 95. **No shrinking** — full original size.
+- **File name (user decision 2026-12-23):** `YYYY-MM-DD-YYYYMMDD-<slug>.md`, like the user's posts since March 2024. Posts already live with other names are never renamed (it would change their URLs).
 - **Front matter:** `layout: gallery`, title from `post.yml`, `date` = run time in local time, `author: "AndhraCentral Desk"`, `image:` = cover, `tags: [gallery]` (lowercase, matching the 56 existing gallery posts). No description, no `featured`.
 - **Body:** `<div class="gallery-box"><div class="gallery">` with one `    <img src="..." loading="lazy">` per photo (template: `templates/gallery.md.tmpl`).
 - **Update mode:** new photos are inserted **at the top** of the existing gallery; the post's `date` becomes the run time (moves it to the top of the site) and its cover becomes the first new photo (or `cover:`). Title, tags, existing photos and the file name (so its `/latest/<slug>` URL) stay unchanged.
@@ -55,8 +56,8 @@ A fully commented sample is in `templates/post.yml.example` (also copied to `inb
 - Step 6 writes the new post (never overwriting) or inserts the photos at the top of the existing post and updates its `date`/`image:`; then validates.
 All steps log themselves to `logs/YYYY-MM-DD-Conversion-log.txt` (url column = the inbox folder). A failed job doesn't stop the others.
 
-Validation warnings that are expected and fine: an **updated old gallery** whose file name isn't `YYYY-MM-DD-slug.md` or whose new date doesn't match the file-name date. Real errors → report them.
+Validation warnings that are expected and fine: an **updated old gallery** whose file name isn't `YYYY-MM-DD-YYYYMMDD-slug.md` or whose new date doesn't match the file-name date. Real errors → report them.
 
 ## Final report
 
-Table `Folder | Mode | Post | Photos | Cover | Status | Error`, the log file path, and: nothing was committed or uploaded; review with `bundle exec jekyll serve` (`/latest/<slug>`), reorder or remove `<img>` lines in the post if needed, then run **`/finish-posts`**.
+Table `Folder | Mode | Post | Photos | Cover | Status | Error`, the log file path, and: nothing was committed or uploaded; review with `bundle exec jekyll serve` (`/latest/YYYYMMDD-<folder-slug>`), reorder or remove `<img>` lines in the post if needed, then run **`/finish-posts`**.

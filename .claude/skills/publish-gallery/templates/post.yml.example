@@ -8,8 +8,9 @@
 #
 # <folder-name> should be English, lowercase, words joined by hyphens
 # (e.g. vaibhavi-joshi-latest-stills). For a NEW post it becomes the post's
-# file name and URL:  _posts/<today>-vaibhavi-joshi-latest-stills.md
-#                     → /latest/vaibhavi-joshi-latest-stills
+# file name and URL:  _posts/2026-12-23-20261223-vaibhavi-joshi-latest-stills.md
+#                     → /latest/20261223-vaibhavi-joshi-latest-stills
+#                     (today's date, twice)
 #
 # Photos are used in file-name order (01, 02, 03 ...), so number them.
 # Lines starting with # are comments and are ignored.

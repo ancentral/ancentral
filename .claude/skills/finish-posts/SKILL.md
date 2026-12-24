@@ -38,7 +38,7 @@ Log steps with `$PY $S/pipeline.py log --url <post path> --step N --title "<titl
 - **Errors:** `cloudinary_not_configured` → ask the user to fill `.env` with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER=news`. `api_secret mismatch` / 401 → key/secret wrong; ask the user to re-copy them from Cloudinary console → Settings → API Keys (a secret is ~27 characters; 36 is usually the wrong field). `.env` values must be plain `KEY=value` — no inline `# comments`, no spaces. To diagnose without exposing secrets, report only each value's length and whether it contains spaces/quotes/`#`. Don't retry blindly.
 
 **Step 10 — Validate**
-`$PY $S/pipeline.py validate <uploaded posts>`; confirm no `/images/pending/` remains in them. Optionally `bundle exec jekyll build` and confirm `_site/latest/<slug>.html` exists for each (slug = file name minus the `YYYY-MM-DD-` prefix). Any failure → exclude that post from the commit and report.
+`$PY $S/pipeline.py validate <uploaded posts>`; confirm no `/images/pending/` remains in them. Optionally `bundle exec jekyll build` and confirm `_site/latest/<slug>.html` exists for each (slug = file name minus the leading `YYYY-MM-DD-`, so it includes the `YYYYMMDD-` part, e.g. `20261223-jyoti-poorvaj-latest`). Any failure → exclude that post from the commit and report.
 
 **Step 11 — Prepare commit**
 - Files: the posts that passed Steps 8–10 (+ extras the user approved in Step 7).

@@ -138,7 +138,8 @@ def cmd_meta(args) -> int:
         return 1
     fm_date, used_today, has_time = parse_date(args.date)
     day = fm_date.date()
-    filename = f"{day.isoformat()}-{slug}.md"
+    # house naming (user decision 2026-12-23): YYYY-MM-DD-YYYYMMDD-<slug>.md
+    filename = f"{day.isoformat()}-{day.strftime('%Y%m%d')}-{slug}.md"
     path = POSTS_DIR / filename
     print(json.dumps({
         "ok": True,
@@ -176,7 +177,7 @@ def cmd_log(args) -> int:
 
 # ---------------------------------------------------------------- validate
 REQUIRED_KEYS = ["layout", "title", "description", "date", "author", "image", "tags", "featured"]
-FILENAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+FILENAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-(?:\d{8}-)?[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{4}$")
 GALLERY_REQUIRED_KEYS = ["layout", "title", "date", "author", "image", "tags"]
 PENDING_PATH = r"/images/pending/[a-z0-9-]+(?:/[a-z0-9-]+)?\.(?:jpg|gif)"
@@ -189,7 +190,10 @@ def validate_file(path: Path) -> list:
     gallery = bool(re.search(r"^layout:\s*gallery\s*$", text, re.M))
     if not FILENAME_RE.match(path.name):
         # older gallery posts use names like 2026-03-07-20260307-Name-Pics.md
-        errors.append(("WARN: " if gallery else "") + "filename not YYYY-MM-DD-slug.md")
+        errors.append(("WARN: " if gallery else "") + "filename not YYYY-MM-DD-YYYYMMDD-slug.md")
+    m8 = re.match(r"(\d{4})-(\d{2})-(\d{2})-(\d{8})-", path.name)
+    if m8 and m8.group(4) != m8.group(1) + m8.group(2) + m8.group(3):
+        errors.append("WARN: YYYYMMDD part of the filename differs from its YYYY-MM-DD part")
     if re.search(r"\{\{\s*[A-Z_]+\s*\}\}", text):
         errors.append("unreplaced {{PLACEHOLDER}} found")
     if not text.startswith("---\n"):
@@ -331,7 +335,7 @@ def cmd_cleanup(args) -> int:
                 shutil.rmtree(manifest.parent)
                 deleted.append(manifest.parent.relative_to(REPO_ROOT).as_posix() + "/")
             # news cover
-            slug = post.stem[11:]
+            slug = re.sub(r"^\d{8}-", "", post.stem[11:])  # strip YYYY-MM-DD- and optional YYYYMMDD-
             img = pending_dir / f"{slug}.jpg"
             if img.exists():
                 m = re.search(r"^image:\s*'([^']*)'", post.read_text(encoding="utf-8"), re.M)

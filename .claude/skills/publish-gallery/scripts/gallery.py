@@ -141,8 +141,9 @@ def plan(folder: Path) -> dict:
         if len(slug) < 3:
             errors.append("folder name gives no usable slug - rename the folder (English, e.g. vaibhavi-joshi-stills)")
         else:
-            today = dt.datetime.now().astimezone().date().isoformat()
-            post = POSTS_DIR / f"{today}-{slug}.md"
+            today = dt.datetime.now().astimezone().date()
+            # house naming (user decision 2026-12-23): YYYY-MM-DD-YYYYMMDD-<slug>.md
+            post = POSTS_DIR / f"{today.isoformat()}-{today.strftime('%Y%m%d')}-{slug}.md"
             job["post"] = post.relative_to(REPO_ROOT).as_posix()
             if post.exists():
                 errors.append(f"{job['post']} already exists")

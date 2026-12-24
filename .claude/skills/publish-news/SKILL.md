@@ -77,7 +77,7 @@ Read `.claude/skills/publish-news/templates/article.md.tmpl` and replace:
 | `{{POST_TAGS}}` | comma-separated, e.g. `politics, andhra-pradesh, janasena` → `tags: [politics, andhra-pradesh, janasena]` |
 | `{{POST_BODY}}` | Markdown body |
 
-Write to `path` from Step 3 (`_posts/YYYY-MM-DD-<slug>.md`) with the Write tool. Then run `$PY .../pipeline.py validate <path>`; log Step 6 `pass` only if validation passes, otherwise `fail` with the errors. (A Step 6 PASS is what marks a URL as done for future runs.)
+Write to `path` from Step 3 (`_posts/YYYY-MM-DD-YYYYMMDD-<slug>.md`) with the Write tool. Then run `$PY .../pipeline.py validate <path>`; log Step 6 `pass` only if validation passes, otherwise `fail` with the errors. (A Step 6 PASS is what marks a URL as done for future runs.)
 
 ## Watermark spec (implemented in `process_image.py` → `watermark()`)
 
@@ -92,7 +92,7 @@ Agreed with the user on 2026-12-22. Do not change without asking.
 ## Dates (keep the actual source date — user decision 2026-12-23)
 
 - `extract.py` returns the page's publish timestamp with timezone (from `article:published_time` / `datePublished` via htmldate). trafilatura's own date is only a fallback — it proved wrong (returned `2026-12-01` for articles published 2026-12-23).
-- `meta` keeps that timestamp **exactly as published — no timezone conversion** (not to IST, not to local). `2026-12-23T12:18:36+0000` → `date: 2026-12-23 12:18:36 +0000`, file `2026-12-23-<slug>.md`. A timestamp without an offset (a byline) is taken as IST (Telugu sites publish in IST). A bare date gets the current local time; nothing usable → now.
+- `meta` keeps that timestamp **exactly as published — no timezone conversion** (not to IST, not to local). `2026-12-23T12:18:36+0000` → `date: 2026-12-23 12:18:36 +0000`, file `2026-12-23-20261223-<slug>.md`. A timestamp without an offset (a byline) is taken as IST (Telugu sites publish in IST). A bare date gets the current local time; nothing usable → now.
 - **Sanity-check the extracted timestamp** against the visible byline in the text. If they disagree, the byline wins — e.g. teluguone.com's meta tags carry the page *render* time, not the publish time. Pass the byline to `meta` as `--date "YYYY-MM-DDTHH:MM:00"` (⇒ IST) and note it in the Step 2 log.
 - Do not change `_config.yml` timezone. Do not re-date or rename posts that the user has already reviewed unless asked.
 - Jekyll compares instants, so a real past publish time is never treated as "future".
@@ -104,7 +104,7 @@ This skill stops after Step 6. The user then reviews the posts locally (translat
 ## Project decisions (user-confirmed 2026-12-22 / 2026-12-23)
 
 - Input: `inbox/urls.csv` (the `inbox/` folder is gitignored and excluded from the Jekyll build; it also holds `galleries/` for /publish-gallery), `url,lang`, no header. Only `te` (Telugu) and `en` (UK English rewrite) are supported — no Hindi.
-- Output: `_posts/YYYY-MM-DD-<slug>.md`; posts render at `/latest/<slug>`.
+- Output: `_posts/YYYY-MM-DD-YYYYMMDD-<slug>.md` (house naming since March 2024, user decision 2026-12-23; `meta` builds it); posts render at `/latest/YYYYMMDD-<slug>`. The image/Cloudinary name stays `<slug>` (no date). Posts already live with older names (e.g. the 2026-12-22/23 news posts) are never renamed — it would break their URLs.
 - No `.state/` ledger: progress lives in `logs/YYYY-MM-DD-Conversion-log.txt` (format: `timestamp | url | Step N | title | PASS/FAIL | note`). A Step 6 PASS marks a URL done.
 - Template has no `{{LANG}}`; tags are inline `[a, b]`; description is 1–2 sentences on a single line; no source/credit line; no `<meta>` og tags in the body (layout handles them).
 - Images: watermarked locally into `images/pending/` (gitignored) for review; uploaded to Cloudinary only by `/finish-posts` — directly into the `news` folder (no sub-folders), public_id = slug, cloud `acentral`; credentials in gitignored `.env` (see `.env.example`).
