@@ -65,3 +65,13 @@ google_analytics_AC_Editorials: G-NKDHD1RR1V
 google_analytics_AC_Galleries: G-ZPEGZYJFJF   # _layout/gallery.html
 google_analytics_AC_Tech: G-HW9L9X4NY8
 
+
+# Keep repo tooling out of the published site (setting exclude replaces Jekyll defaults, so vendor/Gemfile are listed too)
+exclude:
+  - requirements.txt
+  - instructions.md
+  - urls.csv
+  - logs/
+  - vendor/
+  - Gemfile
+  - Gemfile.lock

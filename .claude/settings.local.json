@@ -10,5 +10,8 @@
     ],
     "deny": [],
     "ask": []
+  },
+  "skillOverrides": {
+    "publish-news": "user-invocable-only"
   }
 }

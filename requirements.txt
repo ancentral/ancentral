@@ -1,0 +1,5 @@
+cloudinary==1.49.0
+htmldate==1.11.0
+pillow==13.0.0
+requests==2.34.2
+trafilatura==2.4.0
