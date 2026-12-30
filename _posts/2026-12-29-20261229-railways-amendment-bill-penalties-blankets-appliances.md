@@ -2,7 +2,7 @@
 layout: post
 title: "రైల్వే దుప్పట్లు ఎత్తుకెళ్తే ₹2,000, ప్రమాదకర ఉపకరణాలు వాడితే ₹10,000: కేంద్రం కొత్త బిల్లు"
 description: "ప్రయాణికుల భద్రత, దొంగతనం, రైల్వే ఆస్తుల నష్టం, రాళ్ల దాడులపై కఠిన జరిమానాలు ప్రతిపాదిస్తూ Railways (Amendment) Bill, 2026ను కేంద్రం రాజ్యసభలో ప్రవేశపెట్టింది."
-date: 2026-12-29 00:20:17 +0000
+date: 2026-12-29 21:25:21 -0800
 author: "AndhraCentral Desk"
 image: 'https://res.cloudinary.com/acentral/image/upload/v1798602320/news/railways-amendment-bill-penalties-blankets-appliances.jpg'
 tags: [railways, parliament, indian-railways, nia, national]
