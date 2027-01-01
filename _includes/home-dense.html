@@ -32,7 +32,7 @@
           {% assign lead = news.first %}
           {% if lead %}
           <article class="hd-lead">
-            {% if lead.image %}
+            {% if lead.image and lead.image != '' %}
             <a href="{{ lead.url | prepend: site.baseurl }}" class="hd-lead__image" aria-hidden="true" tabindex="-1">
               <img class="lazy" data-src="{{ site.baseurl }}{{ lead.image }}" alt="{{ lead.title | escape }}">
             </a>
@@ -50,7 +50,7 @@
                 {% include hd-label.html post=post %}
                 <h3 class="hd-thumb__title"><a href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a></h3>
               </div>
-              {% if post.image %}
+              {% if post.image and post.image != '' %}
               <a href="{{ post.url | prepend: site.baseurl }}" class="hd-thumb__image" aria-hidden="true" tabindex="-1">
                 <img class="lazy" data-src="{{ site.baseurl }}{{ post.image }}" alt="{{ post.title | escape }}">
               </a>
@@ -103,7 +103,7 @@
           </div>
           {% assign top = tag_posts.first %}
           <article class="hd-tag__top">
-            {% if top.image %}
+            {% if top.image and top.image != '' %}
             <a href="{{ top.url | prepend: site.baseurl }}" class="hd-tag__image" aria-hidden="true" tabindex="-1">
               <img class="lazy" data-src="{{ site.baseurl }}{{ top.image }}" alt="{{ top.title | escape }}">
             </a>

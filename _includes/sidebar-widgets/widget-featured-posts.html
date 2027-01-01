@@ -21,7 +21,7 @@
           </svg>
         </div>
         {% endif %}
-        <img class="lazy" data-src="{{ fp.image }}" alt="{{ fp.title }}">
+        {% if fp.image and fp.image != '' %}<img class="lazy" data-src="{{ fp.image }}" alt="{{ fp.title }}">{% endif %}
       </a>
       <h3 class="post-featured-title"><a href="{{ fp.url }}">{{ fp.title }}</a></h3>
     </div>

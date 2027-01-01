@@ -4,7 +4,7 @@
     {% for post in site.posts limit:2 %}
     <div class="recent-posts">
 
-      {% if post.image %}
+      {% if post.image and post.image != '' %}
       <div class="article__head">
         <a href="{{ post.url | prepend: site.baseurl }}" class="recent-posts__image" aria-hidden="true" tabindex="-1">
           {% if post.image and post.video_embed %}
