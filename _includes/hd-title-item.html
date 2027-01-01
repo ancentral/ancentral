@@ -1,0 +1,5 @@
+{% assign _p = include.post %}
+<li class="hd-list__item">
+  <a class="hd-list__title" href="{{ _p.url | prepend: site.baseurl }}">{{ _p.title }}</a>
+  <span class="hd-list__meta">{% unless include.nolabel %}{% include hd-label.html post=_p %}{% endunless %}<time datetime="{{ _p.date | date_to_xmlschema }}">{{ _p.date | date: "%-d %b" }}</time></span>
+</li>

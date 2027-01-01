@@ -31,3 +31,17 @@ h6.telugu {
 .telugu-mixed .article__title {
   font-family: $telugu-font-family;
 }
+
+/* Mallanna, self-hosted Telugu subset (fonts/mallanna-telugu.woff2, OFL) — used for Telugu titles and text.
+   - Sits first in the font stacks but has a Telugu-only unicode-range, so English uses the system font.
+   - It has a single (light) weight: browsers synthesise bold for titles, subheadings and <strong>.
+   - size-adjust: it is a little small next to the system font; this matches the sizes. */
+@font-face {
+  font-family: 'Mallanna AC';
+  src: url('/fonts/mallanna-telugu.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 110%;
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
