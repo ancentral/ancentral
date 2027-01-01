@@ -62,6 +62,17 @@ gallery_section:
     - tag: "gallery" # "business"
 
 #-------------------------------
+# Dense homepage (branch homepage-dense). enable: false → old homepage layout.
+# Numbers = how many posts each block shows ("latest N", news only; galleries go in the gallery strip).
+home_dense:
+  enable: true
+  thumbs: 6        # small image+title items under the lead story
+  fresh: 8         # titles-only list next to the lead (Latest News)
+  sidebar: 20      # numbered titles in the right sidebar (More News)
+  gallery: 6       # gallery strip
+  tag_titles: 4    # titles under each tag section's image story
+
+#-------------------------------
 # Tags Section Settings
 tags_section:
   enable: true

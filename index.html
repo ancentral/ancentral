@@ -23,10 +23,18 @@ image: '/images/og.png'
 
 {% include section-hero.html %}
 
+{% if site.data.settings.home_dense.enable == true %}
+
+{% include home-dense.html %}
+
+{% else %}
+
 {% include section-featured-posts.html %}
 
 {% include section-gallery.html %}
 
 {% include section-tags.html %}
+
+{% endif %}
 
 {% include section-authors.html %}

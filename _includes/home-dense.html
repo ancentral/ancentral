@@ -1,0 +1,161 @@
+{% comment %}
+  Dense homepage (branch homepage-dense).
+  - Lists are "latest N posts" (not time-based) so they never go empty between pushes.
+  - News = every post whose layout is not `gallery`; galleries only appear in the gallery strip.
+  - Sizes come from _data/settings.yml → home_dense (with defaults below).
+{% endcomment %}
+
+{% assign hd = site.data.settings.home_dense %}
+{% assign n_thumbs = hd.thumbs | default: 6 %}
+{% assign n_fresh = hd.fresh | default: 8 %}
+{% assign n_sidebar = hd.sidebar | default: 20 %}
+{% assign n_gallery = hd.gallery | default: 6 %}
+{% assign n_tag_titles = hd.tag_titles | default: 4 %}
+
+{% assign news = site.posts | where_exp: "p", "p.layout != 'gallery'" %}
+{% assign galleries = site.posts | where_exp: "p", "p.layout == 'gallery'" %}
+
+{% assign thumbs_offset = 1 %}
+{% assign fresh_offset = thumbs_offset | plus: n_thumbs %}
+{% assign sidebar_offset = fresh_offset | plus: n_fresh %}
+
+<div class="container hd">
+  <div class="hd__layout">
+
+    <!-- ===== main column ===== -->
+    <div class="hd__main">
+
+      <div class="hd__top">
+
+        <!-- lead + thumbs -->
+        <div class="hd__centre">
+          {% assign lead = news.first %}
+          {% if lead %}
+          <article class="hd-lead">
+            {% if lead.image %}
+            <a href="{{ lead.url | prepend: site.baseurl }}" class="hd-lead__image" aria-hidden="true" tabindex="-1">
+              <img class="lazy" data-src="{{ site.baseurl }}{{ lead.image }}" alt="{{ lead.title | escape }}">
+            </a>
+            {% endif %}
+            {% include hd-label.html post=lead %}
+            <h2 class="hd-lead__title"><a href="{{ lead.url | prepend: site.baseurl }}">{{ lead.title }}</a></h2>
+            {% if lead.description %}<p class="hd-lead__excerpt">{{ lead.description }}</p>{% endif %}
+          </article>
+          {% endif %}
+
+          <div class="hd-thumbs">
+            {% for post in news limit: n_thumbs offset: thumbs_offset %}
+            <article class="hd-thumb">
+              <div class="hd-thumb__text">
+                {% include hd-label.html post=post %}
+                <h3 class="hd-thumb__title"><a href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a></h3>
+              </div>
+              {% if post.image %}
+              <a href="{{ post.url | prepend: site.baseurl }}" class="hd-thumb__image" aria-hidden="true" tabindex="-1">
+                <img class="lazy" data-src="{{ site.baseurl }}{{ post.image }}" alt="{{ post.title | escape }}">
+              </a>
+              {% endif %}
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- fresh titles -->
+        <div class="hd__fresh">
+          <h2 class="hd-heading">Latest News</h2>
+          <ul class="hd-list">
+            {% for post in news limit: n_fresh offset: fresh_offset %}
+            {% include hd-title-item.html post=post %}
+            {% endfor %}
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- gallery strip -->
+      {% if galleries.size > 0 %}
+      <section class="hd-section">
+        <div class="hd-section__head">
+          <h2 class="hd-heading"><a href="{{ site.baseurl }}/tags?tag=gallery">Gallery</a></h2>
+          <a href="{{ site.baseurl }}/tags?tag=gallery" class="hd-more">View all <i class="ion ion-ios-arrow-forward"></i></a>
+        </div>
+        <div class="hd-gallery">
+          {% for post in galleries limit: n_gallery %}
+          <a class="hd-gallery__item" href="{{ post.url | prepend: site.baseurl }}">
+            <span class="hd-gallery__image"><img class="lazy" data-src="{{ site.baseurl }}{{ post.image }}" alt="{{ post.title | escape }}"></span>
+            <span class="hd-gallery__title">{{ post.title }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- compact tag sections (two per row) -->
+      {% if site.data.settings.tags_section.tags %}
+      <div class="hd-tags">
+        {% for tag_word in site.data.settings.tags_section.tags %}
+        {% assign tag_posts = site.tags[tag_word.tag] %}
+        {% if tag_posts and tag_posts.size > 0 %}
+        <section class="hd-section hd-tag">
+          <div class="hd-section__head">
+            <h2 class="hd-heading"><a href="{{ site.baseurl }}/tags?tag={{ tag_word.tag | downcase }}">{{ tag_word.tag | replace: '-', ' ' | capitalize }}</a></h2>
+            <a href="{{ site.baseurl }}/tags?tag={{ tag_word.tag | downcase }}" class="hd-more">View all <i class="ion ion-ios-arrow-forward"></i></a>
+          </div>
+          {% assign top = tag_posts.first %}
+          <article class="hd-tag__top">
+            {% if top.image %}
+            <a href="{{ top.url | prepend: site.baseurl }}" class="hd-tag__image" aria-hidden="true" tabindex="-1">
+              <img class="lazy" data-src="{{ site.baseurl }}{{ top.image }}" alt="{{ top.title | escape }}">
+            </a>
+            {% endif %}
+            <h3 class="hd-tag__title"><a href="{{ top.url | prepend: site.baseurl }}">{{ top.title }}</a></h3>
+          </article>
+          <ul class="hd-list hd-list--compact">
+            {% for post in tag_posts limit: n_tag_titles offset: 1 %}
+            {% include hd-title-item.html post=post nolabel=true %}
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- ===== sticky sidebar ===== -->
+    <aside class="hd__sidebar">
+      <div class="hd-sidebar">
+        <h2 class="hd-heading">More News</h2>
+        <ol class="hd-list hd-list--numbered">
+          {% for post in news limit: n_sidebar offset: sidebar_offset %}
+          {% include hd-title-item.html post=post %}
+          {% endfor %}
+        </ol>
+        <a class="hd-sidebar__all" href="{{ site.baseurl }}/latest/">అన్ని వార్తలు <i class="ion ion-ios-arrow-forward"></i></a>
+
+        {% if site.data.settings.tags_section.tags %}
+        <h2 class="hd-heading hd-heading--small">విభాగాలు</h2>
+        <div class="hd-sidebar__tags">
+          <a href="{{ site.baseurl }}/tags?tag=gallery">gallery</a>
+          {% for tag_word in site.data.settings.tags_section.tags %}
+          <a href="{{ site.baseurl }}/tags?tag={{ tag_word.tag | downcase }}">{{ tag_word.tag | replace: '-', ' ' }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  // Show post times in the reader's own timezone (the site is built in UTC on GitHub Pages).
+  (function () {
+    var fmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    document.querySelectorAll('.hd time[datetime]').forEach(function (el) {
+      var d = new Date(el.getAttribute('datetime'));
+      if (!isNaN(d)) el.textContent = fmt.format(d);
+    });
+  })();
+</script>

@@ -1,0 +1,1 @@
+{% assign _p = include.post %}{% if _p.tags.size > 0 %}<a class="hd-label" href="{{ site.baseurl }}/tags?tag={{ _p.tags.first | downcase | url_encode }}">{{ _p.tags.first | replace: '-', ' ' }}</a>{% endif %}

@@ -1,0 +1,339 @@
+/* Dense homepage (see _includes/home-dense.html) */
+
+$hd-accent: var(--ac-red-primary, #CD0200);
+$hd-gap: 28px;
+
+.hd {
+  margin-top: 24px;
+  margin-bottom: 40px;
+
+  a { text-decoration: none; }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* ---------- overall: main + sidebar ---------- */
+.hd__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: $hd-gap;
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hd__sidebar {
+  position: sticky;
+  top: 16px;
+
+  @media (max-width: 1024px) {
+    position: static;
+  }
+}
+
+/* ---------- top block: centre (lead+thumbs) | fresh titles ---------- */
+.hd__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: $hd-gap;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-color);
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- headings, labels, lists ---------- */
+.hd-heading {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  border-bottom: 2px solid $hd-accent;
+  display: inline-block;
+
+  a { color: var(--heading-font-color); }
+
+  &--small {
+    margin-top: 24px;
+    font-size: 15px;
+  }
+}
+
+.hd-label {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: $hd-accent !important;
+}
+
+.hd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-color);
+
+    &:last-child { border-bottom: 0; }
+  }
+
+  &__title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600; // 600+ so browsers synthesise bold for Mallanna (Telugu); 500 renders it very light
+    line-height: 1.3;
+    color: var(--heading-font-color);
+
+    @media (max-width: 576px) { font-size: 15px; }
+
+    &:hover { color: $hd-accent; }
+  }
+
+  &__meta {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-alt-color);
+  }
+
+  &--compact &__item { padding: 7px 0; }
+  &--compact &__title { font-size: 14px; }
+
+  &--numbered {
+    counter-reset: hd;
+
+    .hd-list__item {
+      position: relative;
+      padding-left: 30px;
+      counter-increment: hd;
+
+      &::before {
+        content: counter(hd);
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 22px;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--gray);
+        text-align: right;
+      }
+    }
+  }
+}
+
+/* ---------- lead ---------- */
+.hd-lead {
+  margin-bottom: 18px;
+
+  &__image {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background: var(--background-alt-color);
+  }
+
+  &__title {
+    margin: 4px 0 8px;
+    font-size: 23px;
+    line-height: 1.3;
+
+    a { color: var(--heading-font-color); }
+    a:hover { color: $hd-accent; }
+
+    @media (max-width: 576px) { font-size: 21px; }
+  }
+
+  &__excerpt {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+
+    @media (max-width: 576px) { font-size: 15px; }
+    color: var(--text-alt-color);
+  }
+}
+
+/* ---------- thumbs (text left, small image right) ---------- */
+.hd-thumbs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+
+  @media (max-width: 576px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hd-thumb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 12px;
+  align-items: start;
+
+  &__title {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.3;
+
+    @media (max-width: 576px) { font-size: 15px; }
+
+    a { color: var(--heading-font-color); }
+    a:hover { color: $hd-accent; }
+  }
+
+  &__image {
+    display: block;
+    width: 96px;
+    height: 72px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--background-alt-color);
+  }
+}
+
+/* ---------- sections (gallery + tags) ---------- */
+.hd-section {
+  padding-top: 22px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+
+    .hd-heading { margin-bottom: 0; }
+  }
+}
+
+.hd-more {
+  font-size: 13px;
+  font-weight: 600;
+  color: $hd-accent !important;
+}
+
+.hd-gallery {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 768px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 480px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  &__item {
+    display: block;
+    color: var(--heading-font-color);
+
+    &:hover .hd-gallery__title { color: $hd-accent; }
+  }
+
+  &__image {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--background-alt-color);
+  }
+
+  &__title {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+.hd-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 $hd-gap;
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hd-tag {
+  border-top: 1px solid var(--border-color);
+  margin-top: 22px;
+
+  &__top {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  &__image {
+    display: block;
+    width: 140px;
+    height: 92px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--background-alt-color);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.35;
+
+    @media (max-width: 576px) { font-size: 16px; }
+
+    a { color: var(--heading-font-color); }
+    a:hover { color: $hd-accent; }
+  }
+}
+
+/* ---------- sidebar ---------- */
+.hd-sidebar {
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--background-alt-color);
+
+  &__all {
+    display: block;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $hd-accent !important;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    a {
+      padding: 3px 10px;
+      font-size: 12px;
+      text-transform: capitalize;
+      border-radius: 20px;
+      color: var(--heading-font-color);
+      background: var(--background-color);
+
+      &:hover { color: $hd-accent; }
+    }
+  }
+}
