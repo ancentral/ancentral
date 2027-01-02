@@ -102,6 +102,25 @@
   }
 }
 
+// Article cover: show the whole image in its own aspect ratio (no cropping).
+// Very tall images are capped and letterboxed instead of filling the screen.
+.post-image-16-9 {
+  aspect-ratio: auto;
+  min-height: 120px; // keeps space before the lazy image loads
+
+  img {
+    position: static;
+    display: block;
+    height: auto;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+
+  @supports not (aspect-ratio: 16/9) {
+    padding-bottom: 0;
+  }
+}
+
 .post-image,
 .page-image {
   position: relative;
